@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- WinUI-free, so SimpleFile.Tests can reference it; the 19041 UI assembly SumaFile.Git builds on it. -->
+    <!-- WinUI-free, so SumaFile.Plugins.Tests can reference it; the 19041 UI assembly SumaFile.Git builds on it. -->
     <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>SumaFile.Git.Model</RootNamespace>
     <AssemblyName>SumaFile.Git.Model</AssemblyName>
@@ -9,9 +9,6 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Compile-only (spec §12): the SDK comes from the host at run time. -->
-    <ProjectReference Include="..\..\..\..\src-winui\SimpleFile.PluginSdk\SimpleFile.PluginSdk.csproj">
-      <Private>false</Private>
-      <ExcludeAssets>runtime</ExcludeAssets>
-    </ProjectReference>
+    <Reference Include="SimpleFile.PluginSdk" HintPath="$(SumaFilePluginSdk)" Private="false" />
   </ItemGroup>
 </Project>

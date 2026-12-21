@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <!-- Test code stands in for the app, which normally supplies these assemblies. -->
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <Reference Include="SimpleFile.PluginSdk" HintPath="$(SumaFilePluginSdk)" Private="true" />
+    <!-- Build the UI DLLs for the assembly-version and isolation checks without loading WinUI. -->
+    <ProjectReference Include="..\..\plugins\file-mix\ui\SumaFile.FileMix\SumaFile.FileMix.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\plugins\text-inspector\ui\SumaFile.TextInspector\SumaFile.TextInspector.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\templates\sumafile-plugin\ui\Example.Plugin\Example.Plugin.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\plugins\git\ui\SumaFile.Git\SumaFile.Git.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
+    <ProjectReference Include="..\..\plugins\remote\ui\SumaFile.Remote\SumaFile.Remote.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
+    <ProjectReference Include="..\..\plugins\remote\ui\SumaFile.Remote.Model\SumaFile.Remote.Model.csproj" />
+    <ProjectReference Include="..\..\plugins\git\ui\SumaFile.Git.Model\SumaFile.Git.Model.csproj" />
+    <Compile Include="..\..\plugins\text-inspector\ui\SumaFile.TextInspector\Report.cs" Link="Marketplace\SumaFile.TextInspector.cs" />
+    <Compile Include="..\..\plugins\file-mix\ui\SumaFile.FileMix\Report.cs" Link="Marketplace\SumaFile.FileMix.cs" />
+  </ItemGroup>
+</Project>

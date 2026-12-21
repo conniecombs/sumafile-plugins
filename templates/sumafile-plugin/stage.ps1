@@ -6,7 +6,7 @@ Builds the plugin template's backend and UI half and stages them as a plugin fol
 Builds backend\ (cargo) and ui\Example.Plugin (dotnet), then writes a fresh
 <cargo target folder>\template-plugins\com.example.template holding plugin.json,
 Example.Plugin.dll, Example.Plugin.deps.json and example-plugin-backend.exe. In the
-SumaFile repository that is target\template-plugins\com.example.template. Point
+plugin repository that is target\template-plugins\com.example.template. Point
 SUMAFILE_PLUGIN_ROOTS at the template-plugins folder to load it (see README.md).
 Runs on Windows PowerShell 5.1 and PowerShell 7.
 
@@ -32,7 +32,7 @@ if ($Configuration -eq "Release") { $cargoArgs += "--release" }
 & cargo @cargoArgs
 if ($LASTEXITCODE -ne 0) { throw "cargo build failed with exit code $LASTEXITCODE." }
 
-# Cargo's target folder: the workspace's (the repository's target\) inside SumaFile, backend\target in a standalone copy.
+# Cargo's target folder: the workspace's (the repository's target\) inside sumafile-plugins, backend\target in a standalone copy.
 $metadata = & cargo metadata --format-version 1 --no-deps --manifest-path $backendManifest
 if ($LASTEXITCODE -ne 0) { throw "cargo metadata failed with exit code $LASTEXITCODE." }
 $targetDir = ($metadata | Out-String | ConvertFrom-Json).target_directory

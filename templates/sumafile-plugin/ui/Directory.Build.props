@@ -1,10 +1,10 @@
 <Project>
   <!--
-    In the SumaFile repository the template shares src-winui's build settings (warnings as errors, nullable, lock
+    In the plugin repository the template shares the workspace's build settings (warnings as errors, nullable, lock
     files, the win-x64 lock graph). A copy outside the repository gets the same defaults from the group below.
   -->
   <PropertyGroup>
-    <_SumaFileBuildProps>$(MSBuildThisFileDirectory)..\..\..\src-winui\Directory.Build.props</_SumaFileBuildProps>
+    <_SumaFileBuildProps>$(MSBuildThisFileDirectory)..\..\..\Directory.Build.props</_SumaFileBuildProps>
   </PropertyGroup>
   <Import Project="$(_SumaFileBuildProps)" Condition="Exists('$(_SumaFileBuildProps)')" />
   <PropertyGroup Condition="!Exists('$(_SumaFileBuildProps)')">

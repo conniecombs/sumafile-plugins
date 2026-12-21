@@ -1,0 +1,6 @@
+<Project>
+  <Target Name="RequirePluginSdk" BeforeTargets="ResolveAssemblyReferences"
+          Condition="!Exists('$(SumaFilePluginSdk)')">
+    <Error Text="The pinned SDK has not been packed. Run scripts\pack-sdk.ps1 after bootstrapping the host checkout." />
+  </Target>
+</Project>

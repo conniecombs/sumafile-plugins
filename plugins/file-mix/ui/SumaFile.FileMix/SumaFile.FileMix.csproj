@@ -6,7 +6,6 @@
     <IsMarketplacePlugin>true</IsMarketplacePlugin>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\src-winui\SimpleFile.PluginSdk\SimpleFile.PluginSdk.csproj"
-                      Private="false" ExcludeAssets="runtime" />
+    <Reference Include="SimpleFile.PluginSdk" HintPath="$(SumaFilePluginSdk)" Private="false" />
   </ItemGroup>
 </Project>

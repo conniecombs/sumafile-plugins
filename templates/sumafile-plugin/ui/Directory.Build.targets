@@ -1,7 +1,7 @@
 <Project>
-  <!-- In the SumaFile repository: src-winui's offline NuGet cache fallback and .NET runtime pack fallback. -->
+  <!-- Outside the plugin repository authors supply their own SDK reference. -->
   <PropertyGroup>
-    <_SumaFileBuildTargets>$(MSBuildThisFileDirectory)..\..\..\src-winui\Directory.Build.targets</_SumaFileBuildTargets>
+    <_SumaFileBuildTargets>$(MSBuildThisFileDirectory)..\..\..\Directory.Build.targets</_SumaFileBuildTargets>
   </PropertyGroup>
   <Import Project="$(_SumaFileBuildTargets)" Condition="Exists('$(_SumaFileBuildTargets)')" />
 </Project>

@@ -1,0 +1,13 @@
+/.sdk/
+/target/
+/artifacts/
+/test-results/
+**/bin/
+**/obj/
+!**/src/bin/
+.vs/
+.idea/
+*.user
+*.pem
+*.key
+.env
