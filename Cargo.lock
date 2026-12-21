@@ -2071,15 +2071,16 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
 name = "sumafile-git-backend"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "getrandom 0.4.4",
  "libc",
  "log",
  "serde",
  "serde_json",
- "simplefile-ipc",
  "sumafile-plugin",
+ "sumafile-plugin-log",
+ "sumafile-plugin-test-host",
  "tempfile",
  "tokio",
  "windows-sys 0.61.2",
@@ -2098,8 +2099,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "sumafile-plugin-log"
+version = "0.1.0"
+dependencies = [
+ "log",
+]
+
+[[package]]
+name = "sumafile-plugin-test-host"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.4",
+ "serde_json",
+ "simplefile-ipc",
+ "tokio",
+]
+
+[[package]]
 name = "sumafile-remote-backend"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "async-trait",
  "chrono",
@@ -2111,8 +2129,9 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
- "simplefile-ipc",
  "sumafile-plugin",
+ "sumafile-plugin-log",
+ "sumafile-plugin-test-host",
  "sumafile-remote-test-server",
  "sumafile-transfer",
  "suppaftp",

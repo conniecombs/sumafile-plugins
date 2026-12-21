@@ -1,0 +1,12 @@
+[package]
+name = "sumafile-plugin-log"
+version = "0.1.0"
+description = "Stderr logging for first-party plugin backends"
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+log.workspace = true

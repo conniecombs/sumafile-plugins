@@ -1,7 +1,7 @@
 {
   "id": "com.sumafile.remote",
   "name": "FTP/SFTP connections",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": { "name": "SumaFile Team", "url": "https://github.com/conniecombs/SumaFile" },
   "sdkVersion": "1.2.0",
   "ui": { "assembly": "SumaFile.Remote.dll", "entryType": "SumaFile.Remote.RemotePlugin" },

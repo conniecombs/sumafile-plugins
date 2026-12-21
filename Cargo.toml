@@ -1,6 +1,8 @@
 [workspace]
 resolver = "2"
 members = [
+  "crates/plugin-log",
+  "crates/plugin-test-host",
   "plugins/sevenzip/backend",
   "plugins/remote/backend",
   "plugins/remote/test-server",
@@ -18,6 +20,9 @@ repository = "https://github.com/conniecombs/sumafile-plugins"
 publish = false
 
 [workspace.dependencies]
+sumafile-plugin-log = { path = "crates/plugin-log" }
+sumafile-plugin-test-host = { path = "crates/plugin-test-host" }
+
 # Bootstrap the SDK checkout before resolving these private paths.
 simplefile-ipc = { path = ".sdk/SumaFile/crates/simplefile-ipc" }
 sumafile-plugin = { path = ".sdk/SumaFile/crates/sumafile-plugin" }

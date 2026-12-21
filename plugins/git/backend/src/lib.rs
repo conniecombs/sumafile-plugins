@@ -25,7 +25,7 @@ pub mod status;
 pub const PLUGIN_ID: &str = "com.sumafile.git";
 
 /// The plugin version reported in the handshake, as in `plugin.json`.
-pub const PLUGIN_VERSION: &str = "1.0.0";
+pub const PLUGIN_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Every call fails with this, and spawns nothing, when no absolute `PATH`
 /// entry holds git.

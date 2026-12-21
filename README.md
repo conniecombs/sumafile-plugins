@@ -29,6 +29,7 @@ Run `node scripts/build.mjs --check-only` to test work in progress. Only clean r
 ## Development
 
 - Add Rust dependencies to the [workspace](Cargo.toml) and reference them from the consuming crates. Keep plugin-only test support outside the shipping executables.
+- Git and Remote link [plugin-log](crates/plugin-log) into each backend. Pass the binary name to `StderrLogger` so the host can attribute warnings and errors. Their process tests use [plugin-test-host](crates/plugin-test-host) as a dev-dependency. Each suite configures its own command and data directory. The shared host checks the handshake against that plugin's manifest and verifies clean exit on disconnect.
 - Manage NuGet versions in [Directory.Packages.props](Directory.Packages.props). The [shared UI sources](plugins/shared/ui) compile into their consumers. Keep each plugin independently loadable.
 - Change plugin versions in their manifests and keep package lockfiles current. Check all consumers of a shared change.
 - See the [starter](templates/sumafile-plugin/README.md), [SDK and protocol guide](https://github.com/conniecombs/SumaFile/blob/a3caf07d07e338bb77ed1e42cead744b2a39da12/docs/PLUGINS.md) and [imported history](HISTORY.md).

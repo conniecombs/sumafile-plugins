@@ -10,35 +10,8 @@ use sumafile_git_backend::handler::GitHandler;
 use sumafile_git_backend::{PLUGIN_ID, PLUGIN_VERSION};
 use sumafile_plugin::{serve, Args, PluginInfo};
 
-/// Writes `sumafile-git-backend: [<level>] <message>` to stderr for warnings
-/// and errors, so they reach `plugins.log` through the host's stderr
-/// forwarding.
-struct StderrLogger;
-
-impl log::Log for StderrLogger {
-    fn enabled(&self, metadata: &log::Metadata<'_>) -> bool {
-        metadata.level() <= log::Level::Warn
-    }
-
-    fn log(&self, record: &log::Record<'_>) {
-        if self.enabled(record.metadata()) {
-            eprintln!(
-                "sumafile-git-backend: [{}] {}",
-                record.level(),
-                record.args()
-            );
-        }
-    }
-
-    fn flush(&self) {}
-}
-
-static LOGGER: StderrLogger = StderrLogger;
-
 fn main() {
-    if log::set_logger(&LOGGER).is_ok() {
-        log::set_max_level(log::LevelFilter::Warn);
-    }
+    sumafile_plugin_log::StderrLogger(env!("CARGO_BIN_NAME")).install();
     let args = match Args::parse(std::env::args().skip(1)) {
         Ok(args) => args,
         Err(message) => {
