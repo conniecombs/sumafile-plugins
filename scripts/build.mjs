@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { exportPluginSet } from './package.mjs';
@@ -8,7 +8,10 @@ import { writeInventory } from './inventory.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const pin = JSON.parse(readFileSync(join(root, 'sdk.lock.json'), 'utf8'));
-const sdk = join(root, '.sdk', 'SumaFile');
+const cache = join(root, '.sdk');
+const sdk = join(cache, 'SumaFile');
+// The packaging contract expects this workspace's own backend binaries.
+process.env.CARGO_TARGET_DIR = join(root, 'target');
 const { values: options } = parseArgs({ options: {
   'sdk-only': { type: 'boolean' },
   'sdk-source': { type: 'string' },
@@ -33,11 +36,17 @@ function cleanHead(dir) {
 
 // This checkout is an SDK input only. Never build the host application or read its plugin pin.
 if (!existsSync(sdk)) {
-  mkdirSync(sdk, { recursive: true });
+  mkdirSync(cache, { recursive: true });
   const source = options['sdk-source'] ? resolve(options['sdk-source']) : pin.repository;
-  git(sdk, 'init', '--quiet');
-  git(sdk, 'fetch', '--no-tags', '--depth=1', '--', source, pin.commit);
-  git(sdk, 'checkout', '--quiet', '--detach', pin.commit);
+  const fresh = mkdtempSync(join(cache, 'fetch-'));
+  try {
+    git(fresh, 'init', '--quiet');
+    git(fresh, 'fetch', '--no-tags', '--depth=1', '--', source, pin.commit);
+    git(fresh, 'checkout', '--quiet', '--detach', pin.commit);
+    renameSync(fresh, sdk);
+  } finally {
+    rmSync(fresh, { force: true, recursive: true, maxRetries: 3 });
+  }
 }
 assert.equal(cleanHead(sdk), pin.commit, 'Use a fresh .sdk/SumaFile checkout for this SDK pin');
 run('powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
