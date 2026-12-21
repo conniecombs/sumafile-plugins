@@ -2,15 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { closeSync, copyFileSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-
-// Plugin set v1. Order matches SumaFile's portable payload followed by the offline catalog.
-const plugins = [
-  { folder: 'sevenzip', id: 'com.sumafile.sevenzip' },
-  { folder: 'remote', id: 'com.sumafile.remote', ui: 'SumaFile.Remote' },
-  { folder: 'git', id: 'com.sumafile.git', ui: 'SumaFile.Git' },
-  { folder: 'text-inspector', id: 'com.sumafile.textinspector', ui: 'SumaFile.TextInspector', optional: true },
-  { folder: 'file-mix', id: 'com.sumafile.filemix', ui: 'SumaFile.FileMix', optional: true },
-];
+import { plugins } from './catalog.mjs';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -37,11 +29,12 @@ export function exportPluginSet(root, output, configuration, sourceCommit, sdkCo
     }
   }
 
-  const metadata = plugins.map(({ folder, id, ui, optional }) => {
+  const metadata = plugins.map(({ folder, id, ui, framework, optional }) => {
     const source = `plugins/${folder}`;
     const manifest = readFileSync(join(root, source, 'plugin.json'));
     const doc = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(manifest));
     assert.equal(doc.id, id);
+    assert.equal(doc.ui?.assembly, ui && `${ui}.dll`);
     const info = { id, version: doc.version, sdkVersion: doc.sdkVersion, manifestSha256: digest(manifest) };
     const bin = `${source}/ui/${ui}/bin/${configuration}`;
     if (optional) {
@@ -49,7 +42,7 @@ export function exportPluginSet(root, output, configuration, sourceCommit, sdkCo
       // Hash the inputs so the host's independent ZIP inspection detects stale packages.
       info.entries = { 'plugin.json': info.manifestSha256 };
       for (const file of [`${ui}.dll`, `${ui}.deps.json`]) {
-        info.entries[file] = digest(readFileSync(join(root, bin, 'net10.0-windows', file)));
+        info.entries[file] = digest(readFileSync(join(root, bin, framework, file)));
       }
     } else {
       const dest = `plugins/${id}`;
@@ -58,7 +51,7 @@ export function exportPluginSet(root, output, configuration, sourceCommit, sdkCo
       copy(`target/${configuration.toLowerCase()}/${backend}`, `${dest}/${backend}`);
       if (ui) {
         for (const file of [`${ui}.dll`, `${ui}.Model.dll`, `${ui}.deps.json`]) {
-          copy(`${bin}/net10.0-windows10.0.19041.0/${file}`, `${dest}/${file}`);
+          copy(`${bin}/${framework}/${file}`, `${dest}/${file}`);
         }
       } else {
         for (const file of ['7za.exe', '7za.dll', '7zxa.dll', 'License.txt', 'SUMAFILE_BUNDLE.md']) {

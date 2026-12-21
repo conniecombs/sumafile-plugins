@@ -7,7 +7,7 @@ process. They communicate over a named pipe.
 It contributes one command, **Example: echo the greeting**, and one setting, **Greeting**. The command reads the
 setting, sends it to the backend's `example.echo` method and shows the reply in SumaFile's message bar.
 
-See the [SumaFile plugin guide](https://github.com/conniecombs/SumaFile/blob/f23534f74624d7b8d6f6acd8ab5c61ab4927dcb9/docs/PLUGINS.md) for manifest fields, contributions, threading,
+See the [SumaFile plugin guide](https://github.com/conniecombs/SumaFile/blob/a3caf07d07e338bb77ed1e42cead744b2a39da12/docs/PLUGINS.md) for manifest fields, contributions, threading,
 the backend protocol and consent rules. To build a standalone copy, follow
 [Outside this repository](#outside-this-repository).
 
@@ -97,7 +97,7 @@ Plugins lists **Example plugin** as waiting for your approval; open the plugin's
 
 The plugin waits for consent again when its `plugin.json`, its signature state or its folder changes, and after it is
 installed from a file or removed. The guide has the rules under
-[Trust and consent](https://github.com/conniecombs/SumaFile/blob/f23534f74624d7b8d6f6acd8ab5c61ab4927dcb9/docs/PLUGINS.md#trust-and-consent).
+[Trust and consent](https://github.com/conniecombs/SumaFile/blob/a3caf07d07e338bb77ed1e42cead744b2a39da12/docs/PLUGINS.md#trust-and-consent).
 
 ## Sign it
 
@@ -125,7 +125,7 @@ node .sdk\SumaFile\scripts\sign-plugin.mjs verify target\template-plugins\com.ex
 ```
 
 `verify` checks the folder the way SumaFile does. What a signature proves, the `signature.json` format and what `sign`
-refuses are in the guide under [Signing](https://github.com/conniecombs/SumaFile/blob/f23534f74624d7b8d6f6acd8ab5c61ab4927dcb9/docs/PLUGINS.md#signing).
+refuses are in the guide under [Signing](https://github.com/conniecombs/SumaFile/blob/a3caf07d07e338bb77ed1e42cead744b2a39da12/docs/PLUGINS.md#signing).
 
 ## Package it as a `.sfplugin`
 
@@ -140,7 +140,7 @@ Move-Item target\com.example.template.zip target\com.example.template-0.1.0.sfpl
 
 Users install it with Settings > Plugins > Install from file; the plugin then waits for their consent. What the
 installer refuses is in the guide under
-[Packaging and installing a `.sfplugin`](https://github.com/conniecombs/SumaFile/blob/f23534f74624d7b8d6f6acd8ab5c61ab4927dcb9/docs/PLUGINS.md#packaging-and-installing-a-sfplugin).
+[Packaging and installing a `.sfplugin`](https://github.com/conniecombs/SumaFile/blob/a3caf07d07e338bb77ed1e42cead744b2a39da12/docs/PLUGINS.md#packaging-and-installing-a-sfplugin).
 
 ## Make it yours
 
@@ -183,7 +183,7 @@ package and Rust helper crate without requiring public registry publication.
    `ui/Example.Plugin` to update `packages.lock.json`.
 
    ```xml
-   <PackageReference Include="SumaFile.PluginSdk" Version="1.1.0" ExcludeAssets="runtime" PrivateAssets="all" />
+   <PackageReference Include="SumaFile.PluginSdk" Version="1.2.0" ExcludeAssets="runtime" PrivateAssets="all" />
    ```
 
 3. Edit the two existing `sumafile-plugin` dependency paths in `backend/Cargo.toml`.
@@ -201,7 +201,7 @@ package and Rust helper crate without requiring public registry publication.
    then run `powershell -NoProfile -ExecutionPolicy Bypass -File .\stage.ps1` from the copy.
    If you sign the result, use the full path to `.sdk\SumaFile\scripts\sign-plugin.mjs`.
 
-Match the SDK package version to the plugin manifest’s `sdkVersion` (`1.1.0`). For SDK and assembly
+Match the SDK package version to the plugin manifest’s `sdkVersion` (`1.2.0`). For SDK and assembly
 compatibility see
-[`plugin.json` reference](https://github.com/conniecombs/SumaFile/blob/f23534f74624d7b8d6f6acd8ab5c61ab4927dcb9/docs/PLUGINS.md#pluginjson-reference) and
-[Host-shared assemblies](https://github.com/conniecombs/SumaFile/blob/f23534f74624d7b8d6f6acd8ab5c61ab4927dcb9/docs/PLUGINS.md#host-shared-assemblies).
+[`plugin.json` reference](https://github.com/conniecombs/SumaFile/blob/a3caf07d07e338bb77ed1e42cead744b2a39da12/docs/PLUGINS.md#pluginjson-reference) and
+[Host-shared assemblies](https://github.com/conniecombs/SumaFile/blob/a3caf07d07e338bb77ed1e42cead744b2a39da12/docs/PLUGINS.md#host-shared-assemblies).

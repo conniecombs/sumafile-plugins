@@ -73,12 +73,13 @@ public class PluginSharedUiTests
 
     // Read PE metadata so these tests do not need a WinUI dispatcher or the running host.
     [Theory]
-    [InlineData("plugins/git", "SumaFile.Git", true)]
-    [InlineData("plugins/remote", "SumaFile.Remote", true)]
-    [InlineData("plugins/file-mix", "SumaFile.FileMix", false)]
-    [InlineData("plugins/text-inspector", "SumaFile.TextInspector", false)]
-    [InlineData("templates/sumafile-plugin", "Example.Plugin", false)]
-    public void ManagedOutput_MatchesManifestAndBindsToHostSdk(string path, string project, bool winUi)
+    [InlineData("plugins/git", "SumaFile.Git", true, true)]
+    [InlineData("plugins/remote", "SumaFile.Remote", true, true)]
+    [InlineData("plugins/intelligent-auto-tagger", "SumaFile.IntelligentAutoTagger", true, false)]
+    [InlineData("plugins/file-mix", "SumaFile.FileMix", false, false)]
+    [InlineData("plugins/text-inspector", "SumaFile.TextInspector", false, false)]
+    [InlineData("templates/sumafile-plugin", "Example.Plugin", false, false)]
+    public void ManagedOutput_MatchesManifestAndBindsToHostSdk(string path, string project, bool winUi, bool hasModelAssembly)
     {
         var configuration = typeof(PluginSharedUiTests).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>()!.Configuration;
         var folder = Path.Combine(RepoRoot(), path);
@@ -90,7 +91,7 @@ public class PluginSharedUiTests
         var ui = manifest.RootElement.GetProperty("ui").GetProperty("assembly").GetString()!;
         Assert.Equal(project + ".dll", ui);
         Assert.False(File.Exists(Path.Combine(output, "SimpleFile.PluginSdk.dll")));
-        string[] assemblies = winUi ? [ui, project + ".Model.dll"] : [ui];
+        string[] assemblies = hasModelAssembly ? [ui, project + ".Model.dll"] : [ui];
         foreach (var assembly in assemblies)
         {
             using var stream = File.OpenRead(Path.Combine(output, assembly));
@@ -105,13 +106,15 @@ public class PluginSharedUiTests
     }
 
     [Theory]
-    [InlineData("file-mix", "SumaFile.FileMix")]
-    [InlineData("text-inspector", "SumaFile.TextInspector")]
-    public void MarketplaceArchive_MatchesBuiltFilesExactly(string name, string project)
+    [InlineData("file-mix", "SumaFile.FileMix", false)]
+    [InlineData("intelligent-auto-tagger", "SumaFile.IntelligentAutoTagger", true)]
+    [InlineData("text-inspector", "SumaFile.TextInspector", false)]
+    public void MarketplaceArchive_MatchesBuiltFilesExactly(string name, string project, bool winUi)
     {
         var configuration = typeof(PluginSharedUiTests).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>()!.Configuration;
         var folder = Path.Combine(RepoRoot(), "plugins", name);
-        var output = Path.Combine(folder, "ui", project, "bin", configuration, "net10.0-windows");
+        var framework = winUi ? "net10.0-windows10.0.19041.0" : "net10.0-windows";
+        var output = Path.Combine(folder, "ui", project, "bin", configuration, framework);
         var archive = Path.Combine(RepoRoot(), "target", "marketplace", configuration, project + ".sfplugin");
         using var zip = ZipFile.OpenRead(archive);
         var expected = new[] { "plugin.json", project + ".dll", project + ".deps.json" };
