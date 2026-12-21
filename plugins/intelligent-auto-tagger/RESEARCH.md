@@ -1,5 +1,7 @@
 # Choosing a local photo tagger for SumaFile
 
+> This is the original scaffold comparison. See the [current usage guide](README.md) for the implemented model manager, DirectX option, folder permissions and automatic mode.
+
 **Start with SigLIP 2 Base at 224 pixels, a 378.0 MB quantized model.** The tokenizer brings the whole pack to 412.4 MB. Use the 384-pixel version when fine detail matters enough to justify more CPU time. Keep the command opt-in, let people review each match, and give one Undo for the entire batch.
 
 The optional plugin uses SDK 1.2 to review suggestions and save only checked labels. When the workspace does not expose `IPluginLabels`, it displays suggestions without offering edits.

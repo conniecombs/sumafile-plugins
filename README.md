@@ -11,7 +11,7 @@ Windows x64 extensions for [SumaFile](https://github.com/conniecombs/SumaFile). 
 | [File Mix](plugins/file-mix) | Managed UI | Optional |
 | [Intelligent Auto-Tagger](plugins/intelligent-auto-tagger) | WinUI and local SigLIP 2 inference | Optional |
 
-Intelligent Auto-Tagger uses SDK 1.2 to add reviewed suggestions to SumaFile’s existing labels. [Set up a verified model pack](plugins/intelligent-auto-tagger/README.md#get-a-model) separately. The build and the plugin never download a model.
+Intelligent Auto-Tagger adds reviewed or explicitly authorized automatic matches to existing SumaFile labels. Use [Manage image tagging models](plugins/intelligent-auto-tagger/README.md#get-a-model) to choose a local pack or request a verified download. Photo processing is local. Builds never fetch model weights.
 
 ## Build on Windows
 
