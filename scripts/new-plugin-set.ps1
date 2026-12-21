@@ -19,7 +19,7 @@ New-Item -ItemType Directory -Path $out | Out-Null
 
 function Add-PluginEntry($Zip, [string]$Source, [string]$Name) {
     $item = Get-Item -LiteralPath $Source
-    if ($item.LinkType -or $item.PSIsContainer -or !$item.Length) { throw "Invalid input $Source" }
+    if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.PSIsContainer -or !$item.Length) { throw "Invalid input $Source" }
     [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
         $Zip, $item.FullName, $Name, [IO.Compression.CompressionLevel]::Optimal)
 }
