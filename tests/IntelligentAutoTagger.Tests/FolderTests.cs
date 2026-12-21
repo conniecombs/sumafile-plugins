@@ -50,6 +50,48 @@ public sealed class FolderTests
         Assert.Empty(AutomaticLabels.Select(scoring with { Margin = 0 }, new("test", [Photo(.7, .7)])));
     }
 
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    public void MultiLabelCapIsPerPhotoAndIgnoresReviewLimitAndRunnerUp(int cap)
+    {
+        var settings = Sample("Sky, Tree, Water, Boat, Lake, Travel, Unknown, Pets=cat|dog")
+            .Bind([(1, "Sky"), (2, "Tree"), (3, "Water"), (4, "Boat"), (5, "Lake"), (6, "Travel"), (7, "Pets")]);
+        var scoring = AutomaticLabels.Scoring(settings with
+            { AutoLimit = cap, AutoFloor = 500, Margin = 1000, Limit = 1, Floor = 1000 });
+        // The unbound winner and two Pets terms must not consume extra slots. Lake and Tree tie.
+        var matches = scoring.Rank([0f, 2f, 3f, 1f, 2f, -1f, 6f, 5f, 4f]);
+        ImageResult first = new("first", matches, [], [], null);
+        ImageResult second = new("second", scoring.Rank([0f, -1f, 0f, -1f, -1f, -1f, -1f, -1f, -1f]), [], [], null);
+        Batch batch = new("test", [first, second, first with { Path = "bad", Error = "unreadable" }]);
+        var chosen = AutomaticLabels.Select(scoring, batch);
+        string[] ranked = ["Pets", "Water", "Lake", "Tree", "Boat"];
+        Assert.Equal(ranked.Take(cap), chosen.Where(x => x.Image == first).Select(x => x.Match.Label.Name));
+        Assert.Equal(["Sky", "Water"], chosen.Where(x => x.Image == second).Select(x => x.Match.Label.Name));
+        Assert.Equal(cap + 2, chosen.Length);
+        Assert.Empty(AutomaticLabels.Select(scoring with { AutoFloor = 1000 }, batch));
+        Assert.Throws<InvalidOperationException>(() => AutomaticLabels.Select(scoring with { AllowAutomatic = false }, batch));
+    }
+
+    [Fact]
+    public void MultiLabelThresholdIsInclusiveAndSkipsDuplicatesAndInvalidScores()
+    {
+        Match[] matches = [
+            new(new("Wrong", "bad", 3), double.PositiveInfinity),
+            new(new("Missing", "missing"), .9),
+            new(new("Cat", "cat", 1), .75),
+            new(new("Alias", "cat", 1), .74),
+            new(new("Beach", "beach", 2), .010),
+            new(new("Boat", "boat", 4), .009999),
+            new(new("Invalid", "bad", 5), double.NaN)
+        ];
+        Batch batch = new("test", [new("file", matches, [], [], null)]);
+        var chosen = AutomaticLabels.Select(Sample() with { AutoLimit = 5, AutoFloor = 10 }, batch);
+        Assert.Equal(["Cat", "Beach"], chosen.Select(x => x.Match.Label.Name));
+    }
+
     [Fact]
     public void QueueOrderAndResumeGuardIncludeFolderContentsAndSettings()
     {
@@ -70,6 +112,13 @@ public sealed class FolderTests
             bookmark.Check(PhotoQueue.Scan(root.FullName, recursive, true, default));
             Assert.Throws<InvalidDataException>(() => bookmark.Check(flat));
             Assert.Throws<InvalidDataException>(() => bookmark.Check(PhotoQueue.Scan(root.FullName, recursive with { Margin = 2 }, true, default)));
+            var multi = recursive with { AutoLimit = 2 };
+            var multiQueue = PhotoQueue.Scan(root.FullName, multi, true, default);
+            Assert.Throws<InvalidDataException>(() => bookmark.Check(multiQueue));
+            var paused = bookmark with { Signature = multiQueue.Signature };
+            paused.Check(PhotoQueue.Scan(root.FullName, multi, true, default));
+            Assert.Throws<InvalidDataException>(() => paused.Check(PhotoQueue.Scan(root.FullName, multi with { AutoLimit = 3 }, true, default)));
+            Assert.Throws<InvalidDataException>(() => paused.Check(PhotoQueue.Scan(root.FullName, multi with { AutoFloor = 15 }, true, default)));
             Assert.Throws<InvalidDataException>(() => (bookmark with { Next = -1 }).Check(queue));
             File.AppendAllText(tiff, "different");
             Assert.Throws<InvalidDataException>(() => bookmark.Check(PhotoQueue.Scan(root.FullName, recursive, true, default)));

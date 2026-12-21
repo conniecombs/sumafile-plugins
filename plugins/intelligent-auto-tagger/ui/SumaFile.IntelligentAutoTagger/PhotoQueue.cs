@@ -37,6 +37,9 @@ internal sealed record PhotoQueue(string[] Paths, string Signature)
             version = 2, root, automatic, modelDigest, options.Folder, options.Labels, options.Floor, options.Limit,
             options.Vocabulary, options.Recursive, options.AllowAutomatic, options.AutoFloor, options.Margin, options.Device
         }));
+        // Preserve 0.2.0 bookmarks for review and single-label runs. Multi-label caps affect automatic runs only.
+        if (automatic && options.AutoLimit > 1)
+            hash.AppendData(JsonSerializer.SerializeToUtf8Bytes(new { options.AutoLimit }));
         var paths = new string[files.Count];
         for (int i = 0; i < files.Count; i++)
         {
@@ -84,8 +87,9 @@ internal static class AutomaticLabels
         if (!options.AllowAutomatic) throw new InvalidDataException("Enable automatic tagging commands in plugin settings first.");
         if (!options.Labels.Any(label => label.Id.HasValue))
             throw new InvalidDataException("Create a matching label in Manage labels before automatic tagging.");
-        // Compute the runner-up even when review shows only one label or hides low scores.
-        return options with { Floor = 0, Limit = 2 };
+        // Single-label mode needs the runner-up. For multiple labels an unbound category
+        // must not displace a lower-ranked, writable match. Review settings never truncate either mode.
+        return options with { Floor = 0, Limit = options.AutoLimit == 1 ? 2 : Options.MaxLabels };
     }
 
     public static Selection[] Select(Options options, Batch batch)
@@ -95,6 +99,18 @@ internal static class AutomaticLabels
         foreach (var photo in batch.Images)
         {
             if (photo.Error != null || photo.Matches.Length == 0) continue;
+            if (options.AutoLimit > 1)
+            {
+                // Rank has already merged synonyms and ordered equal scores by label name.
+                // Cap before the host merges existing assignments so retries cannot add weaker matches.
+                var qualifying = photo.Matches
+                    .Where(m => m.Label.Id.HasValue && double.IsFinite(m.Similarity)
+                        && m.Similarity >= options.AutoFloor / 1000d)
+                    .DistinctBy(m => m.Label.Id)
+                    .Take(options.AutoLimit);
+                foreach (var match in qualifying) result.Add(new Selection(photo, match));
+                continue;
+            }
             var first = photo.Matches[0];
             if (!first.Label.Id.HasValue || !double.IsFinite(first.Similarity) || first.Similarity < options.AutoFloor / 1000d)
                 continue;

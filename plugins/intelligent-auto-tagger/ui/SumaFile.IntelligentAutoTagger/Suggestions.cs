@@ -19,6 +19,7 @@ internal sealed record Options(string Folder, Candidate[] Labels, int Floor, int
     internal string Vocabulary { get; init; } = "configured";
     internal bool Recursive { get; init; }
     internal bool AllowAutomatic { get; init; }
+    internal int AutoLimit { get; init; } = 1;
     internal int AutoFloor { get; init; } = 10;
     internal int Margin { get; init; } = 10;
     internal string Device { get; init; } = "cpu";
@@ -47,7 +48,8 @@ internal sealed record Options(string Folder, Candidate[] Labels, int Floor, int
             Vocabulary = vocabulary,
             Recursive = await Get("recursive") == "true",
             AllowAutomatic = await Get("automatic") == "true",
-            AutoFloor = Range(await Get("autoFloor"), 1, 1000, "Automatic score"),
+            AutoLimit = Range(await Get("autoLimit"), 1, 5, "Maximum automatic labels per photo"),
+            AutoFloor = Range(await Get("autoFloor"), 1, 1000, "Minimum automatic score in thousandths"),
             Margin = Range(await Get("margin"), 0, 1000, "Minimum lead"),
             Device = await Get("device") == "directx" ? "directx" : "cpu"
         };

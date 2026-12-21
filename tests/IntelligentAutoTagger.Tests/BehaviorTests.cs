@@ -40,6 +40,7 @@ public sealed class BehaviorTests
         Assert.Equal(3, defaults.Limit);
         Assert.False(defaults.AllowAutomatic);
         Assert.False(defaults.Recursive);
+        Assert.Equal(1, defaults.AutoLimit);
         Assert.Equal(10, defaults.AutoFloor);
         Assert.Equal(10, defaults.Margin);
         Assert.Equal("cpu", defaults.Device);
@@ -50,6 +51,35 @@ public sealed class BehaviorTests
         Assert.Equal(999, (await Options.ReadAsync(settings, default)).Floor);
         values["floor"] = "-10";
         await Assert.ThrowsAsync<InvalidDataException>(() => Options.ReadAsync(settings, default));
+    }
+
+    [Theory]
+    [InlineData("autoLimit", "0")]
+    [InlineData("autoLimit", "6")]
+    [InlineData("autoLimit", "1.5")]
+    [InlineData("autoFloor", "0")]
+    [InlineData("autoFloor", "1001")]
+    [InlineData("autoFloor", "NaN")]
+    public async Task RejectsInvalidAutomaticLimitsAndScores(string key, string value)
+    {
+        var settings = new Settings(new() { ["model"] = "local", [key] = value });
+        await Assert.ThrowsAsync<InvalidDataException>(() => Options.ReadAsync(settings, default));
+    }
+
+    [Fact]
+    public async Task ReadsTheAutomaticCapAndFloorSeparatelyFromReviewSettings()
+    {
+        var settings = new Settings(new()
+        {
+            ["model"] = "local", ["autoLimit"] = "5", ["autoFloor"] = "1000",
+            ["limit"] = "1", ["floor"] = "0"
+        });
+        var options = await Options.ReadAsync(settings, default);
+        Assert.Equal(5, options.AutoLimit);
+        Assert.Equal(1000, options.AutoFloor);
+        Assert.Equal(1, options.Limit);
+        Assert.Equal(0, options.Floor);
+        Assert.False(options.AllowAutomatic);
     }
 
     [Fact]

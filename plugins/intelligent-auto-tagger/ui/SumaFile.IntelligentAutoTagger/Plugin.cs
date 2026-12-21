@@ -80,8 +80,8 @@ public sealed class Plugin : IPlugin, ICommandHandler
         {
             options = AutomaticLabels.Scoring(options);
             if (!await host.Dialogs.ConfirmAsync("Auto-tag selected images?",
-                $"Add the strongest matching library label on up to {paths.Length} files without individual review? " +
-                $"Minimum score {options.AutoFloor / 1000d:G3}, lead {options.Margin / 1000d:G3}. Use Undo to reverse the edit.",
+                $"Apply labels to {paths.Length} selected file(s) without individual review? " +
+                AutomaticPolicy(options) + " Use Undo to reverse the edit.",
                 "Auto-tag", ct)) return;
         }
         var batch = await AnalyzeAsync(options, paths, 0, paths.Length, job, ct);
@@ -100,6 +100,10 @@ public sealed class Plugin : IPlugin, ICommandHandler
             : $"Updated labels on {count} file(s). Use Undo to revert.", false);
     }
 
+    private static string AutomaticPolicy(Options options) => options.AutoLimit == 1
+        ? $"One label per photo at most. Minimum score {options.AutoFloor / 1000d:G3}, lead {options.Margin / 1000d:G3}."
+        : $"Up to {options.AutoLimit} labels per photo. Minimum score {options.AutoFloor / 1000d:G3} per label. Ties qualify.";
+
     private async Task RunFolderAsync(IPluginHost host, string? root, string command, Options options,
         IPluginOperation job, CancellationToken ct)
     {
@@ -111,7 +115,11 @@ public sealed class Plugin : IPlugin, ICommandHandler
         var prior = resume ? await RunBookmark.ReadAsync(host.Settings, key, ct) : null;
         if (resume && prior == null) throw new InvalidDataException("There is no paused run for this folder.");
         bool automatic = resume ? prior!.Automatic : command == "auto-folder";
-        if (automatic) options = AutomaticLabels.Scoring(options);
+        if (automatic)
+        {
+            options = AutomaticLabels.Scoring(options);
+            job.Report(0, 0, AutomaticPolicy(options));
+        }
         using var scope = await folders.ConfirmLabelFolderAsync(root, options.Recursive, automatic, ct);
         if (scope == null) return;
         job.Report(0, 0, "Listing local photos");
@@ -132,7 +140,7 @@ public sealed class Plugin : IPlugin, ICommandHandler
             int end = run.Next + Math.Min(Options.MaxFiles, total - run.Next);
             var paths = queue.Paths[run.Next..end];
             var batch = await AnalyzeAsync(options, paths, run.Next, total, job, ct);
-            job.Report(end, total, automatic ? "Checking automatic matches" : "Waiting for review");
+            job.Report(end, total, automatic ? AutomaticPolicy(options) : "Waiting for review");
             var choices = automatic ? AutomaticLabels.Select(options, batch) :
                 await Review.ShowAsync(host.Dialogs, batch, true, ct, $"Images {run.Next + 1:N0}–{end:N0} of {total:N0}");
             if (choices == null)

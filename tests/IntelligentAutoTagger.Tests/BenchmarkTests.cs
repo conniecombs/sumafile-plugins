@@ -101,7 +101,9 @@ public sealed class BenchmarkTests(ITestOutputHelper output)
         {
             mode = automatic ? "auto" : "review",
             floor = floor / 1000d,
-            lead = automatic ? options.Margin / 1000d : 0,
+            limit = automatic ? options.AutoLimit : 3,
+            lead = automatic && options.AutoLimit == 1 ? options.Margin / 1000d : 0,
+            imagesWithMultiple = rows.Count(row => row.Predicted.Length > 1),
             imagesWithPredictions = rows.Count(row => row.Predicted.Length != 0),
             imagesWithFalsePositives = rows.Count(row => row.Predicted.Except(row.Truth).Any()),
             exactMatches = rows.Count(row => row.Truth.ToHashSet().SetEquals(row.Predicted)),
@@ -119,7 +121,7 @@ public sealed class BenchmarkTests(ITestOutputHelper output)
             throw new InvalidDataException("Supply an absolute report filename, model directory and cpu or directx.");
         if (File.Exists(report)) throw new InvalidOperationException("Use a fresh report file.");
         var examples = LoadExamples(folder);
-        var options = new Options(Setting("MODEL"), Options.ParseLabels(Vocabulary), 0, 3)
+        var options = new Options(Setting("MODEL"), Options.ParseLabels(Vocabulary), 0, Options.MaxLabels)
             .Bind(Names.Select((name, index) => ((long)index + 1, name)));
         await using var engine = new SiglipEngine();
         using var process = Process.GetCurrentProcess();
@@ -161,6 +163,10 @@ public sealed class BenchmarkTests(ITestOutputHelper output)
             sweeps.Add(Evaluate(options, examples, full, floor, false));
         foreach (int floor in new[] { 10, 20, 25, 30, 50, 100, 200, 500 })
             sweeps.Add(Evaluate(options, examples, full, floor, true));
+        var multiLabelSweeps = new List<object>();
+        foreach (int cap in new[] { 2, 3, 4, 5 })
+        foreach (int floor in new[] { 1, 3, 5, 10, 20 })
+            multiLabelSweeps.Add(Evaluate(options with { AutoLimit = cap }, examples, full, floor, true));
         process.Refresh();
         var summary = new
         {
@@ -175,9 +181,9 @@ public sealed class BenchmarkTests(ITestOutputHelper output)
             topOneOnEligible = (double)topOne / eligible,
             chunkMs = timings, elapsedSeconds = timings.Sum() / 1000,
             imagesPerSecond = 1000 * images.Count / timings.Sum(),
-            sweeps,
+            sweeps, multiLabelSweeps,
             predictions = images.Zip(examples).Select(pair => new { file = Path.GetFileName(pair.First.Path),
-                truth = pair.Second.Truth, matches = pair.First.Matches.Select(m => new { m.Label.Name, m.Similarity }) })
+                truth = pair.Second.Truth, matches = pair.First.Matches.Take(5).Select(m => new { m.Label.Name, m.Similarity }) })
         };
         await using var stream = new FileStream(report, FileMode.CreateNew, FileAccess.Write, FileShare.None);
         await JsonSerializer.SerializeAsync(stream, summary, new JsonSerializerOptions(JsonSerializerDefaults.Web) { WriteIndented = true });

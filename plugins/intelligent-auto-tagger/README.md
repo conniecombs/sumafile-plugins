@@ -32,7 +32,20 @@ Open a local directory and run **Review labels for this folder** in the command 
 
 Reopen that folder and run **Resume tagging this folder**. Approval is renewed on every run. The plugin stores a checkpoint per folder in its SumaFile settings, including the next index, mode, counts and a digest of the sorted file paths, sizes, timestamps, model and configuration. There are no thumbnails or file lists in the checkpoint. A changed inventory, label vocabulary or configuration requires a fresh run. Previously applied labels are preserved. Starting again asks before replacing a checkpoint. An interrupted repeat of a committed group is safe because already-present labels do not produce a new edit.
 
-To bypass per-file review, explicitly enable **Enable automatic tagging commands** and run **Auto-tag selected images** or **Auto-tag this folder**. Confirm the scope before processing. Only the best category qualifies. It must map to one existing label, clear the automatic score floor (default 0.010) and lead the runner-up (default 0.010). Ties, missing library matches and unreadable photos are skipped. The review display limit and review floor cannot hide a competing category. Pilot your own labels on a small folder first. Scores are model-specific. Use **Undo** once per changed group. No command watches for new files.
+### Automatic labels per photo
+
+In **Settings → Plugins → Intelligent Auto-Tagger**, turn on **Enable automatic tagging commands**. The default is off. Choose **Maximum automatic labels per photo** and **Minimum automatic score in thousandths**. Run **Auto-tag selected images** or **Auto-tag this folder** and approve the scope. No command watches for new files.
+
+| Maximum | How the plugin decides |
+| --- | --- |
+| **1** (default) | The highest score must match a unique library label, meet the minimum score and beat the runner-up by the configured lead. The default lead is 10 (0.010). Ties are skipped. |
+| **2–5** | Each matching library label must independently meet the minimum score. Strongest matches come first. Equal scores are ordered by label name. The lead setting has no effect. The plugin can add fewer labels than the maximum, including none. |
+
+The score setting accepts 1–1000. Enter 10 for 0.010 (the default) or 5 for 0.005. Lower values admit weaker matches. These are model scores, not percentages. Test a small selection before using a folder. Review settings are independent.
+
+For example, create **Cat**, **Dog** and **Pets** in **Manage labels**, set **Photo labels** to `Cat, Dog, Pets=cat|dog` and choose a maximum of **2**. A qualifying cat photo gets **Cat** and **Pets**. Synonyms count once. Only unambiguous existing labels qualify. Existing assignments are preserved, including those outside the candidate list. A qualifying label already on the photo still counts toward the cap, so rerunning the same predictions will not add weaker labels. The cap never removes prior assignments.
+
+Use **Undo** once per changed group. Changing the automatic maximum or score requires starting a fresh automatic folder run.
 
 ## Get a model
 

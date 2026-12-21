@@ -2,7 +2,7 @@
   "id": "com.sumafile.intelligentautotagger",
   "name": "Intelligent Auto-Tagger",
   "description": "Review photo labels or opt into automatic matches. Process local folders in resumable groups with Undo.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": { "name": "SumaFile Team" },
   "sdkVersion": "1.2.0",
   "ui": {
@@ -35,8 +35,9 @@
     { "key": "floor", "type": "integer", "label": "Review score in thousandths", "description": "Start at 1 (score 0.001). Set 0 for ranking only. Scores are model-specific.", "default": 1 },
     { "key": "limit", "type": "integer", "label": "Suggestions per image", "description": "Choose from 1 to 5.", "default": 3 },
     { "key": "recursive", "type": "boolean", "label": "Include subfolders in folder runs", "description": "Skips linked folders and offline placeholders. Each run asks for permission.", "default": false },
-    { "key": "automatic", "type": "boolean", "label": "Enable automatic tagging commands", "description": "Only explicit Auto-tag commands can add the top label without per-file review. Runs ask once before starting.", "default": false },
-    { "key": "autoFloor", "type": "integer", "label": "Automatic score in thousandths", "description": "1 to 1000. Start at 10 (0.010). The score measures a match, not the probability of being correct.", "default": 10 },
-    { "key": "margin", "type": "integer", "label": "Minimum lead over runner-up in thousandths", "description": "0 to 1000. Start at 10 (0.010). Ties are always skipped.", "default": 10 }
+    { "key": "automatic", "type": "boolean", "label": "Enable automatic tagging commands", "description": "Auto-tag commands ask before adding matching labels without individual review.", "default": false },
+    { "key": "autoLimit", "type": "enum", "label": "Maximum automatic labels per photo", "options": ["1", "2", "3", "4", "5"], "description": "Choose 1 for a clear winner or 2–5 to allow several labels. Each label must meet the minimum score.", "default": "1" },
+    { "key": "autoFloor", "type": "integer", "label": "Minimum automatic score in thousandths", "description": "1–1000. The default 10 means 0.010. Higher scores require a stronger match. This is a model score, not a probability.", "default": 10 },
+    { "key": "margin", "type": "integer", "label": "Minimum lead over runner-up in thousandths", "description": "Only applies when the maximum is 1. Choose 0–1000. A single winner must beat the runner-up even at 0.", "default": 10 }
   ]
 }
