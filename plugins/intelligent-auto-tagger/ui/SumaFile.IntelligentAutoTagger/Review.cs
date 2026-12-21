@@ -17,11 +17,13 @@ internal static class Review
     internal static async Task<Selection[]> ShowAsync(IPluginDialogs dialogs, Batch batch, bool canApply, CancellationToken ct)
     {
         var checks = new List<(CheckBox Box, Selection Choice)>();
-        var body = new StackPanel { Spacing = 16, MaxWidth = 460 };
+        var body = new StackPanel { Spacing = 12, MaxWidth = 460, Padding = new Thickness(0, 0, 12, 0) };
         body.Children.Add(Text(canApply
-            ? "Check the labels to add. Existing labels stay in place. Create missing labels in Manage labels."
+            ? "Check the labels to add. Existing labels stay in place."
             : "Preview only. This build cannot write labels here. Use SumaFile’s label picker to add them manually."));
-        body.Children.Add(Text($"{batch.Model}   ·   Higher scores mean closer matches. Scores do not measure accuracy."));
+        body.Children.Add(Text($"{batch.Model}   ·   Higher scores mean closer matches."));
+        if (canApply && batch.Images.Any(item => item.Matches.Any(match => !match.Label.Id.HasValue)))
+            body.Children.Add(Text("Create missing labels in Manage labels, then run the command again."));
         var dialog = new ContentDialog
         {
             Title = "Review image labels", CloseButtonText = canApply ? "Cancel" : "Close",
@@ -32,11 +34,19 @@ internal static class Review
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Auto
             }
         };
-        foreach (var item in batch.Images)
+        // Keep the file name next to the thumbnail. Disambiguate names across folders in the review itself.
+        var names = batch.Images.ToLookup(item => Path.GetFileName(item.Path), StringComparer.OrdinalIgnoreCase);
+        foreach (var item in batch.Images.OrderBy(item => item.Error != null))
         {
             ct.ThrowIfCancellationRequested();
             var group = new StackPanel { Spacing = 4 };
-            group.Children.Add(Text(item.Path));
+            string fileName = Path.GetFileName(item.Path);
+            string heading = names[fileName].Skip(1).Any() ? item.Path : fileName;
+            var title = Text(heading);
+            title.FontWeight = Microsoft.UI.Text.FontWeights.SemiBold;
+            ToolTipService.SetToolTip(title, item.Path);
+            AutomationProperties.SetName(title, item.Path);
+            group.Children.Add(title);
             if (item.Error != null)
                 group.Children.Add(Text(item.Error));
             else
@@ -49,7 +59,7 @@ internal static class Review
                 using (var target = bitmap.PixelBuffer.AsStream()) target.Write(item.Pixels!);
                 bitmap.Invalidate();
                 var thumb = new Image { Source = bitmap, Width = 88, Height = 88, VerticalAlignment = VerticalAlignment.Top };
-                AutomationProperties.SetName(thumb, "Model input for " + Path.GetFileName(item.Path));
+                AutomationProperties.SetName(thumb, "Model input for " + heading);
                 row.Children.Add(thumb);
                 var choices = new StackPanel { Spacing = 3 };
                 Grid.SetColumn(choices, 1);
@@ -60,8 +70,8 @@ internal static class Review
                     string label = $"{match.Label.Name}  ·  {match.Similarity:G3}";
                     if (canApply && match.Label.Id.HasValue)
                     {
-                        var box = new CheckBox { Content = label, IsChecked = false };
-                        AutomationProperties.SetName(box, $"{Path.GetFileName(item.Path)}, {label}");
+                        var box = new CheckBox { Content = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap }, IsChecked = false };
+                        AutomationProperties.SetName(box, $"{heading}, {label}");
                         checks.Add((box, new Selection(item, match)));
                         box.Checked += (_, _) => Update();
                         box.Unchecked += (_, _) => Update();
