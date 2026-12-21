@@ -9,6 +9,11 @@
     <Using Include="SumaFile.Plugins.Ui" />
   </ItemGroup>
 
+  <!-- Report commands only need the SDK. Keep each in-memory package self-contained. -->
+  <ItemGroup Condition="'$(UsesReportCommand)' == 'true'">
+    <Compile Include="$(MSBuildThisFileDirectory)shared\reports\ReportCommand.cs" Link="Shared\ReportCommand.cs" />
+  </ItemGroup>
+
   <!-- Do not let a plugin fall back to the SDK default version. -->
   <Target Name="RequirePluginManifestVersion" BeforeTargets="BeforeBuild" Condition="'$(PluginManifestVersion)' == ''">
     <Error Text="No version found in the plugin manifest $(PluginManifestPath)." />

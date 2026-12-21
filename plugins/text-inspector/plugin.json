@@ -2,7 +2,7 @@
   "id": "com.sumafile.textinspector",
   "name": "Text inspector",
   "description": "See the encoding, line endings, line count and trailing whitespace in a selected text file up to 16 MiB.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": {
     "name": "SumaFile Team"
   },

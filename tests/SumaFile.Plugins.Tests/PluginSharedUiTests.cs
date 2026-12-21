@@ -115,8 +115,7 @@ public class PluginSharedUiTests
         var folder = Path.Combine(RepoRoot(), "plugins", name);
         var framework = winUi ? "net10.0-windows10.0.19041.0" : "net10.0-windows";
         var output = Path.Combine(folder, "ui", project, "bin", configuration, framework);
-        var archive = Path.Combine(RepoRoot(), "target", "marketplace", configuration, project + ".sfplugin");
-        using var zip = ZipFile.OpenRead(archive);
+        using var zip = OpenMarketplaceArchive(project);
         var expected = new[] { "plugin.json", project + ".dll", project + ".deps.json" };
         Assert.Equal(expected.Order(StringComparer.Ordinal), zip.Entries.Select(e => e.FullName).Order(StringComparer.Ordinal));
         foreach (var entry in zip.Entries)
@@ -126,6 +125,12 @@ public class PluginSharedUiTests
             using var original = File.OpenRead(path);
             Assert.Equal(SHA256.HashData(original), SHA256.HashData(entryData));
         }
+    }
+
+    internal static ZipArchive OpenMarketplaceArchive(string project)
+    {
+        var configuration = typeof(PluginSharedUiTests).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>()!.Configuration;
+        return ZipFile.OpenRead(Path.Combine(RepoRoot(), "target", "marketplace", configuration, project + ".sfplugin"));
     }
 
     private static string SharedUiRoot() => Path.Combine(RepoRoot(), "plugins", "shared", "ui");

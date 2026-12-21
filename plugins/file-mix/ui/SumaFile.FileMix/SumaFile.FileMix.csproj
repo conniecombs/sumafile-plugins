@@ -4,6 +4,7 @@
     <IsPackable>false</IsPackable>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <IsMarketplacePlugin>true</IsMarketplacePlugin>
+    <UsesReportCommand>true</UsesReportCommand>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="SimpleFile.PluginSdk" HintPath="$(SumaFilePluginSdk)" Private="false" />
