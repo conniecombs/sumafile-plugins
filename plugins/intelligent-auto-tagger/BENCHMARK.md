@@ -41,9 +41,21 @@ try {
 ## Read the report
 
 - Both device requests score the same first eight filenames in ordinal order. A fresh session includes verification and model loading. Three more passes reuse that session. The report gives all four times, the warm median, selected backend, predictions, model load count and peak working set of the test process. `cpu-fallback` means the requested DirectX path fell back. Even a DirectX session may execute some operations on the CPU. No hardware speedup is assumed.
-- The CPU request then measures throughput over all 512 photos in groups of 32, including image reads, hashing, decoding, prompt encoding and ranking. Timings exclude dataset preparation, report generation, SumaFile's dialogs and database writes. Peak working set covers the entire process including annotation parsing. It does not measure dedicated GPU memory.
+- Each device request then measures throughput over all 512 photos in groups of 32, including image reads, hashing, decoding, prompt encoding and ranking. Timings exclude dataset preparation, report generation, SumaFile's dialogs and database writes. Peak working set covers the entire process including annotation parsing. It does not measure dedicated GPU memory.
 - The sixteen candidate labels are cat, dog, bird, bicycle, boat, car, person, bus, train, airplane, horse, elephant, umbrella, laptop, chair and pizza. Each maps to a distinct label ID. Six also occur in the default vocabulary. The remaining labels provide unambiguous COCO categories in place of concepts like “sunset” without COCO object annotations.
 - Each object class counts once per photo, including small, partially visible and crowd instances. Photos with no matching class are negatives. `topOneOnEligible` is the fraction of positive photos whose highest-ranked label occurs in the annotations, before any threshold. All threshold metrics include the negatives.
-- Review counts up to three displayed suggestions as predictions before a human decides. Automatic mode calls the plugin's selector with only one winner, a minimum lead of 0.010 and the indicated score floor. Compare the default 0.001 review and 0.100 automatic settings against neighboring cutoffs. Scores are model-specific, not probabilities of correctness.
+- Review counts up to three displayed suggestions as predictions before a human decides. Automatic mode calls the plugin's selector with only one winner, a minimum lead of 0.010 and the indicated score floor. Compare the default 0.001 review and 0.010 automatic settings against neighboring cutoffs. Scores are model-specific, not probabilities of correctness.
 - Each sweep includes image coverage, exact label-set matches, photos with any false positives, per-label counts and micro-averaged metrics across 8,192 photo-label decisions. Precision divides correct suggestions by all suggestions. Recall divides recovered labels by all known labels. False-positive rate divides incorrect suggestions by all known negatives. Undefined ratios are null.
 - COCO annotations can omit visible objects. This check measures agreement on a fixed public object vocabulary. Personal tags, other concepts, other models and different libraries can produce very different results. Keep review enabled until the intended library has been evaluated.
+
+## Selecting a starting threshold
+
+In the local 512-photo CPU trial, a score floor of 0.100 with a lead of 0.010
+produced one automatic match at 224 and two at 384. Lowering only the floor to
+0.010 produced 69 correct matches out of 73 additions at 224 and 69 out of 71
+at 384. The latter settings are the initial opt-in policy. They leave most
+photos untouched. At the review floor of 0.001, 177 of 244 suggestions agreed
+with annotations at 224 and 189 of 249 at 384. These measurements guided the
+defaults on this subset. They do not estimate performance on an independent
+holdout or a personal library. Keep automatic mode off until you have reviewed
+a sample with your own vocabulary.

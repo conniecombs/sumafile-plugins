@@ -38,6 +38,11 @@ public sealed class BehaviorTests
         Assert.Equal(16, defaults.Labels.Length);
         Assert.Equal(1, defaults.Floor);
         Assert.Equal(3, defaults.Limit);
+        Assert.False(defaults.AllowAutomatic);
+        Assert.False(defaults.Recursive);
+        Assert.Equal(10, defaults.AutoFloor);
+        Assert.Equal(10, defaults.Margin);
+        Assert.Equal("cpu", defaults.Device);
         values["limit"] = "6";
         await Assert.ThrowsAsync<InvalidDataException>(() => Options.ReadAsync(settings, default));
         values["limit"] = "1";

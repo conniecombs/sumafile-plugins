@@ -39,7 +39,7 @@ public sealed class FolderTests
         var options = Sample().Bind([(1, "Pets"), (2, "Landscape")]);
         Assert.Throws<InvalidDataException>(() => AutomaticLabels.Scoring(options with { AllowAutomatic = false }));
         Assert.Throws<InvalidDataException>(() => AutomaticLabels.Scoring(Sample()));
-        var scoring = AutomaticLabels.Scoring(options with { Floor = 1000, Limit = 1 });
+        var scoring = AutomaticLabels.Scoring(options with { Floor = 1000, Limit = 1, AutoFloor = 100 });
         Assert.Equal(2, scoring.Limit);
         Assert.Equal(0, scoring.Floor);
         ImageResult Photo(double top, double second, long? id = 1) =>

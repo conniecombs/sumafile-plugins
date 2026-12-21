@@ -148,25 +148,19 @@ public sealed class BenchmarkTests(ITestOutputHelper output)
         var probeTimes = timings.ToArray();
         timings.Clear();
         var images = new List<ImageResult>();
-        if (device == "cpu")
+        foreach (var part in examples.Chunk(Options.MaxFiles))
         {
-            foreach (var part in examples.Chunk(Options.MaxFiles))
-            {
-                var chunk = await Run(part);
-                images.AddRange(chunk.Images.Select(image => image with { Pixels = null, Digest = null }));
-            }
+            var chunk = await Run(part);
+            images.AddRange(chunk.Images.Select(image => image with { Pixels = null, Digest = null }));
         }
         var full = new Batch(sample.Model, [.. images]);
         var eligible = examples.Count(example => example.Truth.Length > 0);
         var topOne = images.Zip(examples).Count(pair => pair.Second.Truth.Contains(pair.First.Matches[0].Label.Name));
         var sweeps = new List<object>();
-        if (images.Count > 0)
-        {
-            foreach (int floor in new[] { 0, 1, 5, 10, 50, 100 })
-                sweeps.Add(Evaluate(options, examples, full, floor, false));
-            foreach (int floor in new[] { 10, 25, 50, 100, 200, 500 })
-                sweeps.Add(Evaluate(options, examples, full, floor, true));
-        }
+        foreach (int floor in new[] { 0, 1, 5, 10, 50, 100 })
+            sweeps.Add(Evaluate(options, examples, full, floor, false));
+        foreach (int floor in new[] { 10, 20, 25, 30, 50, 100, 200, 500 })
+            sweeps.Add(Evaluate(options, examples, full, floor, true));
         process.Refresh();
         var summary = new
         {
@@ -178,9 +172,9 @@ public sealed class BenchmarkTests(ITestOutputHelper output)
             probePredictions = sample.Images.Select(i => new { file = Path.GetFileName(i.Path),
                 best = i.Matches[0].Label.Name, score = i.Matches[0].Similarity }),
             scored = images.Count, eligible, multiple = examples.Count(e => e.Truth.Length > 1),
-            topOneOnEligible = images.Count == 0 ? (double?)null : (double)topOne / eligible,
+            topOneOnEligible = (double)topOne / eligible,
             chunkMs = timings, elapsedSeconds = timings.Sum() / 1000,
-            imagesPerSecond = images.Count == 0 ? (double?)null : 1000 * images.Count / timings.Sum(),
+            imagesPerSecond = 1000 * images.Count / timings.Sum(),
             sweeps,
             predictions = images.Zip(examples).Select(pair => new { file = Path.GetFileName(pair.First.Path),
                 truth = pair.Second.Truth, matches = pair.First.Matches.Select(m => new { m.Label.Name, m.Similarity }) })
