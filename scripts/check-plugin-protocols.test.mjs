@@ -39,3 +39,11 @@ test('documented error text must come from a listed source', () => {
   });
   assert.throws(() => checkPluginProtocols(read), /Missing text for/);
 });
+
+test('the Auto-Tagger is an optional UI using the pinned host SDK', () => {
+  const file = 'plugins/intelligent-auto-tagger/plugin.json';
+  const stale = replaceJson(file, manifest => { manifest.sdkVersion = '0.0.0'; });
+  assert.throws(() => checkPluginProtocols(stale), /Mismatched SDK for com\.sumafile\.intelligentautotagger/);
+  const bundled = replaceJson(file, manifest => { manifest.backend = { executable: 'unexpected.exe' }; });
+  assert.throws(() => checkPluginProtocols(bundled), /Unexpected backend for com\.sumafile\.intelligentautotagger/);
+});

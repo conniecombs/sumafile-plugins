@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { plugins } from './catalog.mjs';
 
 export const readSource = (path) => readFileSync(join(import.meta.dirname, '..', path), 'utf8');
 
@@ -52,6 +53,13 @@ function checkBackend(read, plugin, model) {
 export function checkPluginProtocols(read = readSource) {
   const host = JSON.parse(read('.sdk/SumaFile/ipc/schema/plugin/v1/protocol.json'));
   assert.equal(host.protocolVersion, 1);
+  for (const { folder, id, ui, optional } of plugins) {
+    const manifest = JSON.parse(read(`plugins/${folder}/plugin.json`));
+    assert.equal(manifest.id, id);
+    assert.equal(manifest.sdkVersion, host.sdkVersion, `Mismatched SDK for ${id}`);
+    assert.equal(manifest.ui?.assembly, ui && `${ui}.dll`);
+    if (optional) assert.equal(manifest.backend, undefined, `Unexpected backend for ${id}`);
+  }
   requireLiterals(read, 'plugins/sevenzip/backend/src/handler.rs',
     keys(host.archiveEngineMethods, 'archiveEngineMethods'));
   checkBackend(read, 'remote', 'Remote');
@@ -60,5 +68,5 @@ export function checkPluginProtocols(read = readSource) {
 
 if (import.meta.main) {
   checkPluginProtocols();
-  console.log('7-Zip, Remote and Git protocol checks passed.');
+  console.log('Plugin catalog and protocol checks passed.');
 }

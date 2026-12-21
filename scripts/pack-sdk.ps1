@@ -27,8 +27,8 @@ try {
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $packed = @(Get-ChildItem -LiteralPath $packages -Filter 'SumaFile.PluginSdk.*.nupkg' -File)
-if ($packed.Count -ne 1 -or $packed[0].Name -ne 'SumaFile.PluginSdk.1.1.0.nupkg') {
-    throw 'Expected only SumaFile.PluginSdk.1.1.0.nupkg in .sdk/packages. Check the SDK pin and stale packages.'
+if ($packed.Count -ne 1 -or $packed[0].Name -ne 'SumaFile.PluginSdk.1.2.0.nupkg') {
+    throw 'Expected only SumaFile.PluginSdk.1.2.0.nupkg in .sdk/packages. Check the SDK pin and stale packages.'
 }
 $archive = [System.IO.Compression.ZipFile]::OpenRead($packed[0].FullName)
 try {
